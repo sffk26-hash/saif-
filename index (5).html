@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Digital electronics lab simulator modeled on the DEL 009 trainer. Wire logic gates, flip-flops, comparators, adders, decoders and seven-segment displays. Arabic interface.">
+<title>Digital Electronic Lab – DEL 009</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2a1c10;color:#f3f7f4;font-family:'Tajawal',Tahoma,sans-serif;padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
+.credit{max-width:none;margin:10px 4px;padding:8px 12px;text-align:center;border:1px solid #6f5632;border-radius:10px;background:#1a130d;opacity:.9}
+.credit b{display:block;font-size:clamp(15px,2.6vw,19px);font-weight:700;color:#e3c98f}
+.credit span{color:#a88f62;font-size:12px;direction:ltr;display:block}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px}
+button,select{font-family:inherit;font-weight:700;font-size:15px;color:#fff;background:#2f4a3e;border:1px solid #6b8c7c;border-radius:9px;padding:10px 12px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button.on{background:#a56c29}
+button:focus-visible,select:focus-visible{outline:3px solid #f1c47f}
+.hint{text-align:center;font-size:13px;color:#cfe7d7;min-height:20px;margin:6px}
+.wrap{max-width:none;margin:0 4px;background:linear-gradient(#b58b5d,#9b7447);border:8px solid #6e4b28;border-radius:18px;padding:6px;overflow:visible}
+svg{display:block;width:100%;height:auto;touch-action:pan-x pan-y pinch-zoom;user-select:none;border-radius:8px;background:linear-gradient(135deg,#0a6e4d,#065a40)}
+text{font-family:Tahoma,Arial,sans-serif;fill:#eafff2}
+.port{cursor:pointer}.port:hover{stroke:#fff;stroke-width:2}
+.port.out{fill:#f1d36d}.port.in{fill:#68bce8}
+.wire{fill:none;stroke-width:5;stroke-linecap:round;cursor:pointer}
+.foot{max-width:1000px;margin:14px auto 24px;text-align:center;color:#d9b77a;font-size:13px}
+@media (orientation:landscape) and (max-height:500px){
+.credit{margin:4px auto;padding:6px}.credit b{font-size:15px}.credit span{display:none}
+.toolbar{margin:4px}.toolbar button,.toolbar select{padding:4px 8px;font-size:12px;min-height:32px}
+.hint{display:none}.foot{display:none}
+.wrap{padding:0;border-width:2px}
+svg{width:106%;height:auto;margin:0 -3%;max-width:none}
+html,body{overflow-x:hidden}
+}
+@media (orientation:portrait){
+html,body{height:100%;overflow:hidden;margin:0}
+#rot{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 8px 80px;box-sizing:border-box}
+}
+.qa{max-width:1000px;margin:14px auto;padding:12px;background:#142a20;border:1px solid #4f7d63;border-radius:12px}.qa h3{margin:0 0 8px;color:#f1d36d;text-align:center}.qa details{border-bottom:1px solid #2f5544;padding:8px 4px}.qa summary{cursor:pointer;font-weight:700;color:#e6fff0}.qa p{margin:6px 0 0;line-height:1.8;color:#cfe7d7;font-size:14px}
+.qa table{width:100%;border-collapse:collapse;direction:ltr;text-align:center;margin:8px 0;font-size:14px}.qa th,.qa td{border:1px solid #2f5544;padding:5px}.qa th{background:#1d3352}
+@media (orientation:landscape){html,body{height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}}
+#vbar{position:fixed;right:6px;top:70px;bottom:24px;width:28px;background:rgba(255,255,255,.12);border:1px solid #6f5632;border-radius:14px;z-index:60;touch-action:none}
+#vthumb{position:absolute;left:3px;right:3px;height:56px;top:0;background:#f1d36d;border-radius:11px;box-shadow:0 2px 6px #0008}
+#rot{display:flex;flex-direction:column}
+</style>
+</head>
+<body><div id="vbar"><div id="vthumb"></div></div><div id="rot">
+
+<div class="uni" style="text-align:center;padding:10px 6px 0;color:#fff"><div style="font-size:clamp(16px,3vw,22px);font-weight:900">الجامعة التقنية الشمالية</div><div style="font-size:clamp(13px,2.4vw,16px);color:#fff;direction:ltr;font-weight:700">NORTHERN TECHNICAL UNIVERSITY</div><div style="font-size:clamp(13px,2.4vw,16px);color:#d9b77a">كلية التقنية الهندسية للحاسوب والذكاء الاصطناعي</div></div>
+<div class="credit" role="note">
+  <b>إعداد الطالب المهندس سيف فارس خلف</b>
+  <span>Prepared by: Student Engineer Saif Fares Khalaf</span>
+</div>
+
+<section class="qa" style="display:none">
+<h3>أسئلة توضيحية بسيطة</h3>
+<details open><summary>هل OR يعني جمع؟</summary><p>مو بالضبط، بس تقدر تفكر فيه كجمع، لكن أكبر نتيجة تطلع 1. مثال: 0 OR 0 = 0، و0 OR 1 = 1، و1 OR 0 = 1، و1 OR 1 = 1 (مو 2).</p></details>
+<details open><summary>هل AND يعني ضرب؟</summary><p>نعم تقريباً، لأن نتيجته نفس نتيجة الضرب بين 0 و1: 0×0=0، و0×1=0، و1×1=1.</p></details>
+<details open><summary>ليش XOR يسمّى جمع بدون حمل؟</summary><p>لأن 1+1 في الجمع الثنائي = 10، أي الخانة الأولى 0 والحمل 1. XOR يأخذ الخانة الأولى فقط، فيطلع 0. مثال: 1 XOR 1 = 0، و1 XOR 0 = 1.</p></details>
+<details open><summary>شو يعني الحمل (Carry)؟</summary><p>لما يصير الجمع أكبر من 1، نكتب الخانة الأخيرة في الناتج ونرحّل الباقي للخانة اللي بعدها. مثلاً 1 + 1 = 10، فالناتج 0 والحمل 1.</p></details>
+<details open><summary>ليش نصف الجامع يستخدم XOR وAND؟</summary><p>لأن XOR يعطي الخانة الناتجة (Sum)، وAND يعطي الحمل (Carry) لأنه يطلع 1 فقط لما يكون الاثنان 1.</p></details>
+<details open><summary>كيف أقرأ جدول الحقيقة؟</summary><p>كل سطر يمثل حالة من المداخل، والعمود الأخير يمثل الناتج لهذه الحالة. مثلاً في جدول AND لا يضيء المصباح إلا في السطر الذي يكون فيه المدخلان 1.</p></details>
+</section>
+<section class="qa" id="howto">
+<h3>طريقة الربط</h3>
+<details open><summary>خطوات التوصيل</summary><p>1. المس نقطة صفراء (مخرج) أولاً.<br>2. المس نقطة زرقاء (مدخل) ثانياً.<br>3. يظهر السلك ويتغير الناتج فوراً.<br>4. لإلغاء اختيار المخرج قبل إكمال التوصيل اضغط «إلغاء التوصيل».<br>5. لحذف آخر سلك اضغط «تراجع عن آخر سلك».<br>6. لحذف سلك معين المس السلك نفسه.<br>7. المدخل يقبل سلكاً واحداً فقط، فإذا وصلت سلكاً جديداً على مدخل فيه سلك يُستبدل القديم.</p></details>
+<details open style="display:none"><summary>تدوير الهاتف</summary><p>الصفحة تظهر أفقياً تلقائياً حتى لو كان الهاتف عمودياً، فلا تحتاج تقلبه. إذا قلبته بنفسك أفقياً تظهر الصفحة بالشكل نفسه. للتجارب الكبيرة يفضّل الوضع الأفقي لرؤية اللوح كاملاً.</p></details>
+</section>
+<div class="toolbar">
+  <button id="powerBtn" class="on">⏻ الطاقة: تشغيل</button>
+  <button id="runBtn" class="on">▶ تشغيل المحاكاة</button>
+  <button id="stopBtn">Ⅱ إيقاف</button>
+  <select id="freq" aria-label="تردد مولد النبضات">
+    <option>1 Hz</option><option>10 Hz</option><option>100 Hz</option>
+    <option>1 KHz</option><option>10 KHz</option><option>100 KHz</option>
+  </select>
+  <button id="fsBtn">⛶ ملء الشاشة أفقياً</button>
+  <button id="pulseBtn">نبضة CLK يدوية</button>
+  <button id="undoBtn">↶ تراجع عن آخر سلك</button>
+  <button id="cancelBtn">✕ إلغاء التوصيل</button>
+  <button id="clearBtn">مسح الأسلاك</button>
+  <button id="resetBtn">إعادة ضبط</button>
+</div>
+<div class="hint" id="status">اضغط منفذ خرج أصفر ثم منفذ دخل أزرق لتوصيل سلك. اضغط السلك لحذفه.</div>
+
+<div class="wrap">
+  <svg id="lab" viewBox="0 0 1200 900" role="application" aria-label="لوحة مختبر الإلكترونيات الرقمية DEL 009"></svg>
+</div>
+
+<section class="qa" style="order:2">
+<h3>أسئلة وأجوبة</h3>
+<details open><summary>هل OR يعني جمع؟</summary><p>مو بالضبط، بس تقدر تفكر فيه كجمع، لكن أكبر نتيجة تطلع 1. مثال: 0 OR 0 = 0، و0 OR 1 = 1، و1 OR 0 = 1، و1 OR 1 = 1 (مو 2).</p></details>
+<details open><summary>هل AND يعني ضرب؟</summary><p>نعم تقريباً، لأن نتيجته نفس نتيجة الضرب بين 0 و1: 0×0=0، و0×1=0، و1×1=1.</p></details>
+<details open><summary>ليش XOR يسمّى جمع بدون حمل؟</summary><p>لأن 1+1 في الجمع الثنائي = 10، أي الخانة الأولى 0 والحمل 1. XOR ياخذ الخانة الأولى فقط فيطلع 0. مثال: 1 XOR 1 = 0، و1 XOR 0 = 1.</p></details>
+<details open><summary>شو يعني الحمل (Carry)؟</summary><p>لما يصير الجمع أكبر من 1، نكتب الخانة الأخيرة في الناتج ونرحّل الباقي للخانة اللي بعدها. مثلاً 1 + 1 = 10، فالناتج 0 والحمل 1.</p></details>
+<details open><summary>ليش نصف الجامع يستخدم XOR وAND؟</summary><p>لأن XOR يعطي الخانة الناتجة (Sum)، وAND يعطي الحمل (Carry) لأنه يطلع 1 فقط لما يكون المدخلان 1.</p></details>
+<details open><summary>كيف أقرأ جدول الحقيقة؟</summary><p>كل سطر يمثل حالة من المدخلات، والعمود الأخير يمثل الناتج لتلك الحالة. مثلاً في جدول AND لا يضيء المصباح إلا في السطر الذي يكون فيه المدخلان 1.</p></details>
+<details><summary>شو الفرق بين AND وOR؟</summary><p>AND يعطي 1 فقط إذا كانت كل المدخلات 1. أما OR فيعطي 1 إذا كان أي مدخل أو أكثر منها 1.</p></details>
+<details><summary>شو تسوي NOT؟</summary><p>يعكس الإشارة: 0 يصير 1 والعكس.</p></details>
+<details><summary>شو هو NAND وNOR؟</summary><p>NAND هو عكس AND، وNOR هو عكس OR. يعني نتيجتهما تكون عكس نتيجة البوابة الأصلية.</p></details>
+<details><summary>متى يكون مخرج XOR 1؟</summary><p>عندما يكون المدخلان مختلفين، أي أن أحدهما 1 والثاني 0.</p></details>
+<details><summary>شو الفرق بين قلاب D وJK؟</summary><p>قلاب D ينسخ مدخل D إلى الخرج Q عند كل نبضة CLK. أما JK فله أربع حالات: 00 يبقى كما هو، 01 يصفّر، 10 يعيّن 1، 11 يقلب القيمة.</p></details>
+<details><summary>ليش القلاب يحتاج CLK؟</summary><p>لأن القلاب يحفظ الحالة ويتغير فقط عند حافة النبضة. هذا اللي يخليه يحفظ الرقم لحد النبضة الجاية.</p></details>
+<details><summary>شو يسوي نصف الجامع؟</summary><p>يجمع بتنين بت واحد. الخرج Sum يكون XOR، والخرج Carry يكون AND.</p></details>
+<details><summary>شو يسوي المقارن 4-bit؟</summary><p>يقارن رقمين من 4 بتات، ويخرج GT إذا A أكبر، وEQ إذا كانا متساويين، وLT إذا A أصغر.</p></details>
+<details><summary>شو هو BCD؟</summary><p>هو تمثيل الأرقام العشرية بأربع بتات ثنائية من 0 إلى 9.</p></details>
+</section>
+<section class="qa" style="display:none">
+<h3>طريقة الربط</h3>
+<details open><summary>خطوات التوصيل</summary><p>1. المس نقطة صفراء (مخرج) أولاً.<br>2. المس نقطة زرقاء (مدخل) ثانياً.<br>3. يظهر السلك ويتغير الناتج فوراً.<br>4. لإلغاء اختيار المخرج قبل إكمال التوصيل اضغط «إلغاء التوصيل».<br>5. لحذف آخر سلك اضغط «تراجع عن آخر سلك».<br>6. لحذف سلك معين المس السلك نفسه.<br><br>ملاحظة: المدخل يقبل سلكاً واحداً فقط، فإذا وصلت سلكاً جديداً على مدخل فيه سلك، يُستبدل القديم.</p></details>
+</section>
+<section class="qa" style="order:1">
+<h3>التجارب</h3>
+<details open><summary>تجربة 1: بوابة AND</summary><p>التوصيل: SW1 إلى المدخل A، وSW2 إلى المدخل B، ومخرج Y إلى LED1. جدول الحقيقة:</p><table><tr><th>SW1</th><th>SW2</th><th>LED1</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table></details>
+<details><summary>تجربة 2: بوابة OR</summary><p>التوصيل مثل AND، لكن استخدم بوابة OR. جدول الحقيقة:</p><table><tr><th>SW1</th><th>SW2</th><th>LED1</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table></details>
+<details><summary>تجربة 3: بوابة NOT</summary><p>التوصيل: SW1 إلى مدخل A لبوابة NOT، ومخرجها إلى LED1. عند تفعيل SW1 يطفأ المصباح والعكس.</p><table><tr><th>SW1</th><th>LED1</th></tr><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr></table></details>
+<details><summary>تجربة 4: بوابة XOR</summary><p>التوصيل مثل AND مع بوابة XOR. جدول الحقيقة:</p><table><tr><th>SW1</th><th>SW2</th><th>LED1</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></details>
+<details><summary>تجربة 5: نصف الجامع (Half Adder)</summary><p>التوصيل: SW1 وSW2 يدخلان إلى XOR وAND معاً. مخرج XOR إلى LED1 (Sum)، ومخرج AND إلى LED2 (Carry).</p><table><tr><th>A</th><th>B</th><th>Sum</th><th>Carry</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr></table></details>
+<details><summary>تجربة 6: قلاب D</summary><p>التوصيل: SW1 إلى مدخل D، ومولد CLK إلى مدخل CLK، ومخرج Q إلى LED1.</p><p>الخطوات: غيّر SW1 ولاحظ أن LED1 لا يتغير. ثم اضغط «نبضة CLK يدوية»، فيأخذ القلاب قيمة SW1 ويحتفظ بها حتى النبضة التالية.</p></details>
+<details><summary>تجربة 7: قلاب JK</summary><p>التوصيل: SW1 إلى J، وSW2 إلى K، ومولد CLK إلى CLK، ومخرج Q إلى LED1. جدول الحقيقة عند كل نبضة:</p><table><tr><th>J</th><th>K</th><th>النتيجة</th></tr><tr><td>0</td><td>0</td><td>يبقى كما هو</td></tr><tr><td>0</td><td>1</td><td>Q = 0</td></tr><tr><td>1</td><td>0</td><td>Q = 1</td></tr><tr><td>1</td><td>1</td><td>يقلب القيمة</td></tr></table></details>
+<details><summary>NAND وNOR: جداول الحقيقة</summary><p>NAND: الناتج 0 فقط عندما يكون المدخلان 1.</p><table><tr><th>SW1</th><th>SW2</th><th>LED1</th></tr><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table><p>NOR: الناتج 1 فقط عندما يكون المدخلان 0.</p><table><tr><th>SW1</th><th>SW2</th><th>LED1</th></tr><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></details>
+<details><summary>المقارن 4-bit</summary><p>مثال: A = 0101 (عشري 5)، B = 0011 (عشري 3). النتيجة: GT = 1، EQ = 0، LT = 0.</p></details>
+<details><summary>BCD إلى عشري والعكس</summary><p>محوّل BCD إلى عشري: إذا كان المدخل A B C D = 0101 يضيء Y5 فقط. محوّل عشري إلى BCD: إذا فعّلت I7 يكون الناتج 0111.</p></details>
+<details><summary>تجارب أخرى</summary><p>NAND وNOR: نفس طريقة AND مع تبديل البوابة، ويكون الناتج معكوس. المقارن ومحولات BCD: وصّل المدخلات بالمفاتيح، وقارن النتائج على المصابيح أو شاشات 7-Segment.</p></details>
+</section>
+<div class="foot" style="order:5">إعداد الطالب المهندس سيف فارس خلف · Prepared by Student Engineer Saif Fares Khalaf</div>
+
+<section class="qa" style="text-align:center;order:4">
+<h3>الدعاء لأموات المسلمين</h3>
+<p style="font-size:17px;line-height:2.2;color:#e6fff0">اللَّهُمَّ اغْفِرْ لِحَيِّنَا ومَيِّتِنَا وشَاهِدِنَا وغَائِبِنَا، وصَغِيرِنَا وكَبِيرِنَا، وذَكَرِنَا وأُنْثَانَا.<br>اللَّهُمَّ مَن أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الإِسْلَامِ، وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الإِيمَانِ.<br>اللَّهُمَّ اغْفِرْ لِلْمُؤْمِنِينَ والْمُؤْمِنَاتِ والْمُسْلِمِينَ والْمُسْلِمَاتِ، الْأَحْيَاءِ مِنْهُمْ والأَمْوَاتِ.<br>إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ.</p>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg', svg=$('lab');
+const COL=['#ffcf55','#5dd6ff','#ff7a7a','#b8a0ff','#9dffb0'];
+const GF={AND:(a,b)=>a&b,OR:(a,b)=>a|b,NOT:a=>1-a,NAND:(a,b)=>1-(a&b),NOR:(a,b)=>1-(a|b),XOR:(a,b)=>a^b};
+const bits=(g,p)=>[0,1,2,3].reduce((s,i)=>s+(g(p+i)<<i),0);
+const BLK={
+  CMP:{fn:g=>{const a=bits(g,'A'),b=bits(g,'B');return{GT:+(a>b),EQ:+(a===b),LT:+(a<b)};}},
+  ADD:{fn:g=>{let s=g('CIN');const o={};for(let i=0;i<4;i++){const t=g('A'+i)+g('B'+i)+s;o['S'+i]=t&1;s=t>>1;}o.COUT=s;return o;}},
+  DEC:{fn:g=>{const n=g('A')+2*g('B')+4*g('C')+8*g('D');const o={};for(let i=0;i<10;i++)o['Y'+i]=+(n===i);return o;}},
+  ENC:{fn:g=>{let n=0;for(let i=0;i<10;i++)if(g('I'+i))n=i;return{A:n&1,B:(n>>1)&1,C:(n>>2)&1,D:(n>>3)&1};}}
+};
+const range=(p,n)=>Array.from({length:n},(_,i)=>p+i);
+
+let power=true, running=true, wires=[], V={}, pending=null, pulses=0, timer=null;
+const comps=[];
+function mk(o){const c=Object.assign({s:0,q:0,pc:0,ins:{},outs:{}},o);c.id='c'+comps.length;comps.push(c);return c;}
+
+// --- Layout: switches left, LEDs right, gates centre, flip-flops, blocks and displays bottom
+for(let i=0;i<12;i++) mk({t:'sw',label:'SW'+(i+1),x:20,y:60+i*36,w:40,h:26,outs:{Q:[46,13]}});
+for(let i=0;i<12;i++) mk({t:'led',label:'LED'+(i+1),x:1120,y:60+i*36,w:40,h:26,ins:{in:[-6,13]}});
+[['AND',8],['OR',8],['NOT',12],['NAND',8],['NOR',8],['XOR',4]].forEach(([k,n],col)=>{
+  for(let r=0;r<n;r++){
+    const ins=k==='NOT'?{A:[-6,17]}:{A:[-6,9],B:[-6,25]};
+    mk({t:'gate',k,label:k,x:250+col*115,y:40+r*40,w:56,h:34,ins,outs:{Y:[66,17]}});
+  }
+});
+for(let i=0;i<4;i++) mk({t:'ff',k:'JK',label:'JK',x:250+i*110,y:545,w:90,h:66,
+  ins:{J:[-6,16],K:[-6,36],CLK:[-6,56]},outs:{Q:[96,16],Qn:[96,56]}});
+for(let i=0;i<4;i++) mk({t:'ff',k:'D',label:'D',x:690+i*110,y:545,w:90,h:66,
+  ins:{D:[-6,20],CLK:[-6,50]},outs:{Q:[96,20],Qn:[96,50]}});
+mk({t:'clk',label:'CLK',x:20,y:545,w:40,h:26,outs:{Q:[46,13]}});
+function blk(k,x,y,ins,outs,w,label){
+  const h=Math.max(ins.length,outs.length)*15+26, I={}, O={};
+  ins.forEach((n,i)=>I[n]=[-6,18+i*15]); outs.forEach((n,i)=>O[n]=[w+6,18+i*15]);
+  mk({t:'blk',k,label,x,y,w,h,ins:I,outs:O});
+}
+blk('CMP',40,670,[...range('A',4).map(i=>'A'+i),...range('B',4).map(i=>'B'+i)],['GT','EQ','LT'],150,'4-bit Comparator');
+blk('ADD',230,670,['CIN',...range('A',4).map(i=>'A'+i),...range('B',4).map(i=>'B'+i)],['S0','S1','S2','S3','COUT'],150,'4-bit Full Adder');
+blk('DEC',420,670,['A','B','C','D'],range('Y',10).map(i=>'Y'+i),150,'BCD → Decimal');
+blk('ENC',610,670,range('I',10).map(i=>'I'+i),['A','B','C','D'],150,'Decimal → BCD');
+mk({t:'seg',label:'7-Seg 1',x:800,y:670,w:150,h:100,ins:{b0:[-6,20],b1:[-6,40],b2:[-6,60],b3:[-6,80]}});
+mk({t:'seg',label:'7-Seg 2',x:980,y:670,w:150,h:100,ins:{b0:[-6,20],b1:[-6,40],b2:[-6,60],b3:[-6,80]}});
+
+// --- Simulation
+function getIn(c,n){
+  if(!power)return 0;
+  const w=wires.find(w=>w.to===c.id+'.'+n);
+  return w?(V[w.from]||0):0;
+}
+function step(){
+  if(!power){for(const k in V)V[k]=0;return;}
+  for(let it=0;it<60;it++){
+    let ch=false;
+    for(const c of comps){
+      let o={};
+      if(c.t==='sw'||c.t==='clk') o={Q:c.s};
+      else if(c.t==='gate'){const f=GF[c.k];o={Y:c.k==='NOT'?f(getIn(c,'A')):f(getIn(c,'A'),getIn(c,'B'))};}
+      else if(c.t==='ff'){
+        const clk=getIn(c,'CLK');
+        if(clk&&!c.pc){
+          if(c.k==='D') c.q=getIn(c,'D');
+          else{const J=getIn(c,'J'),K=getIn(c,'K');if(J&&K)c.q^=1;else if(J)c.q=1;else if(K)c.q=0;}
+          ch=true;
+        }
+        c.pc=clk; o={Q:c.q,Qn:c.q^1};
+      }
+      else if(c.t==='blk') o=BLK[c.k].fn(n=>getIn(c,n));
+      for(const k in o){const key=c.id+'.'+k;if(V[key]!==o[k]){V[key]=o[k];ch=true;}}
+    }
+    if(!ch)break;
+  }
+}
+function pulse(){
+  if(!power)return;
+  const clk=comps.find(c=>c.t==='clk');
+  clk.s=1;step();clk.s=0;step();
+  pulses++;$('status').textContent='نبضات CLK: '+pulses;
+  render();
+}
+
+// --- Drawing
+function pos(key){
+  const [cid,n]=key.split('.');const c=comps.find(c=>c.id===cid);if(!c)return null;
+  const p=c.ins[n]||c.outs[n];return p?[c.x+p[0],c.y+p[1]]:null;
+}
+function port(c,n,p,d){
+  const x=c.x+p[0],y=c.y+p[1];
+  const lx=d==='in'?x+9:x-9, anc=d==='in'?'start':'end';
+  return `<circle class="port ${d}" data-p="${c.id}.${n}" data-d="${d}" cx="${x}" cy="${y}" r="8" stroke="${pending===c.id+'.'+n?'#ff8b38':'#000'}" stroke-width="${pending===c.id+'.'+n?4:2}"/><circle cx="${x}" cy="${y}" r="20" fill="rgba(0,0,0,0)" data-p="${c.id}.${n}" data-d="${d}"/>`+
+         `<text x="${lx}" y="${y+4}" font-size="11" font-weight="900" style="fill:${c.t==='gate'||c.t==='blk'?'#000':'#fff'}" text-anchor="${anc}">${n}</text>`;
+}
+function gateSym(k){
+  const A='M12 7 H30 A10 10 0 0 1 30 27 H12 Z', O='M12 7 Q32 7 44 17 Q32 27 12 27 Q20 17 12 7 Z';
+  const io=x=>`M-6 9 H14 M-6 25 H14 M${x} 17 H66`;
+  const bub=x=>`<circle cx="${x}" cy="17" r="3"/>`;
+  const m={
+    AND:`<path d="${A}"/><path d="${io(40)}"/>`,
+    OR:`<path d="${O}"/><path d="${io(44)}"/>`,
+    NAND:`<path d="${A}"/>${bub(43)}<path d="${io(46)}"/>`,
+    NOR:`<path d="${O}"/>${bub(47)}<path d="${io(50)}"/>`,
+    XOR:`<path d="${O}"/><path d="M7 7 Q17 17 7 27"/><path d="${io(44)}"/>`,
+    NOT:`<path d="M12 7 V27 L36 17 Z"/>${bub(39)}<path d="M-6 17 H12 M42 17 H66"/>`
+  };
+  return m[k]||'';
+}
+function compSVG(c){
+  let fill={sw:'#0c1f17',clk:'#1b2e28',gate:'#d6e4dc',ff:'#2c4a40',blk:'#e8efe9',seg:'#111'}[c.t];
+  if(c.t==='led') fill=(power&&getIn(c,'in'))?'#ff3333':'#3a1111';
+  let s=`<g data-c="${c.id}"><rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="5" fill="${fill}" stroke="#04110b" stroke-width="2"/>`;
+  const dark=(c.t==='gate'||c.t==='blk');
+  let lab=c.label;
+  if(c.t==='sw') lab=c.label+' : '+c.s;
+  if(c.t==='ff') lab=c.label+' FF  Q='+c.q;
+  if(c.t==='seg'){
+    const v=[0,1,2,3].reduce((a,i)=>a+(getIn(c,'b'+i)<<i),0).toString(16).toUpperCase();
+    s+=`<text x="${c.x+c.w/2}" y="${c.y+c.h/2+16}" text-anchor="middle" font-size="46" font-weight="900" fill="#ff4545">${power?v:'0'}</text>`;
+    lab=c.label;
+  }
+  if(lab) s+=`<text x="${c.x+c.w/2}" y="${c.y+(c.t==='blk'?13:(c.t==='gate'?31:c.h/2+4))}" text-anchor="middle" font-size="${c.t==='blk'?12:(c.t==='gate'?9:14)}" font-weight="900" style="fill:${dark?'#000':'#eafff2'}">${lab}</text>`;
+  if(c.t==='gate') s+=`<g transform="translate(${c.x},${c.y})" fill="none" stroke="#000" stroke-width="2">${gateSym(c.k)}</g>`;
+  for(const n in c.ins) s+=port(c,n,c.ins[n],'in');
+  for(const n in c.outs) s+=port(c,n,c.outs[n],'out');
+  return s+'</g>';
+}
+function render(){
+  let h=`<text x="600" y="30" text-anchor="middle" font-size="22" font-weight="900">DEL 009 — Digital Electronic Lab</text>`;
+  wires.forEach((w,i)=>{
+    const a=pos(w.from),b=pos(w.to);if(!a||!b)return;
+    const on=power&&V[w.from];
+    h+=`<path class="wire" data-w="${i}" d="M${a[0]} ${a[1]} C${a[0]+60} ${a[1]} ${b[0]-60} ${b[1]} ${b[0]} ${b[1]}" stroke="${on?'#ff3d3d':COL[i%5]}"/>`;
+  });
+  comps.forEach(c=>h+=compSVG(c));
+  if(pending){const a=pos(pending);if(a)h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${lastX}" y2="${lastY}" stroke="#fff" stroke-dasharray="6 4" stroke-width="3"/>`;}
+  svg.innerHTML=h;
+  $('powerBtn').textContent=power?'⏻ الطاقة: تشغيل':'⏻ الطاقة: إيقاف';
+  $('powerBtn').classList.toggle('on',power);
+  $('runBtn').classList.toggle('on',running);
+  $('stopBtn').classList.toggle('on',!running);
+}
+
+// --- Interaction
+let lastX=0,lastY=0;
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return q;}
+svg.addEventListener('pointermove',e=>{if(pending){const q=svgPt(e);lastX=q.x;lastY=q.y;render();}});
+function nearestPort(e){
+  const q=svgPt(e);let best=null,bd=24;
+  for(const c of comps){
+    for(const [map,d] of [[c.ins,'in'],[c.outs,'out']]){
+      if(pending?d!=='in':d!=='out')continue;
+      for(const n in map){const dd=Math.hypot(q.x-(c.x+map[n][0]),q.y-(c.y+map[n][1]));if(dd<bd){bd=dd;best={key:c.id+'.'+n,d};}}
+    }
+  }
+  return best;
+}
+svg.addEventListener('click',e=>{
+  const t=e.target;
+  const snap=nearestPort(e);
+  if(snap){
+    if(!power)return;
+    const key=snap.key,d=snap.d;
+    if(!pending){ if(d==='out'){pending=key;$('status').textContent='تم اختيار الخرج. اضغط الآن منفذ دخل.';} }
+    else if(d==='in'){
+      wires=wires.filter(w=>w.to!==key);
+      wires.push({from:pending,to:key});pending=null;
+      $('status').textContent='تم توصيل السلك.';
+    } else { pending=null; $('status').textContent='أُلغي التوصيل.'; }
+    step();render();return;
+  }
+  if(t.dataset&&t.dataset.w!==undefined){
+    wires.splice(+t.dataset.w,1);pending=null;step();render();
+    $('status').textContent='تم حذف السلك.';return;
+  }
+  const g=t.closest&&t.closest('[data-c]');
+  if(g){
+    const c=comps.find(x=>x.id===g.dataset.c);
+    if(c.t==='sw'&&power){c.s^=1;}
+    else if(c.t==='clk'){pulse();return;}
+  }
+  pending=null;step();render();
+});
+
+// --- Controls
+function restartClock(){
+  clearInterval(timer);
+  if(!running)return;
+  const f={'1 Hz':1,'10 Hz':10,'100 Hz':100,'1 KHz':1000,'10 KHz':10000,'100 KHz':100000}[$('freq').value];
+  timer=setInterval(pulse,Math.max(50,1000/f));
+}
+$('powerBtn').onclick=()=>{power=!power;if(!power)pending=null;step();render();};
+$('runBtn').onclick=()=>{running=true;restartClock();render();};
+$('stopBtn').onclick=()=>{running=false;restartClock();render();};
+$('freq').onchange=restartClock;
+$('pulseBtn').onclick=pulse;
+$('clearBtn').onclick=()=>{wires=[];pending=null;step();render();$('status').textContent='تم مسح كل الأسلاك.';};
+$('undoBtn').onclick=()=>{if(!wires.length){$('status').textContent='لا توجد أسلاك للتراجع.';return;}wires.pop();pending=null;step();render();$('status').textContent='تم التراجع عن آخر سلك.';};
+$('cancelBtn').onclick=()=>{pending=null;render();$('status').textContent='تم إلغاء عملية التوصيل.';};
+$('resetBtn').onclick=()=>{
+  comps.forEach(c=>{if(c.t==='sw')c.s=0;if(c.t==='ff'){c.q=0;c.pc=0;}});
+  pulses=0;pending=null;step();render();$('status').textContent='تمت إعادة الضبط.';
+};
+
+$('fsBtn').onclick=()=>{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen():Promise.reject(new Error('no'))).then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape');}).catch(()=>{$('status').textContent='المتصفح ما سمح بالعرض الأفقي هنا. ثبّت التطبيق من Chrome ليفتح أفقياً.';});};
+(function(){
+  let x0=0,y0=0,dragging=false;
+  const rot=document.getElementById('rot');
+  const isControl=e=>e.target.closest&&e.target.closest('button,select,summary,input,[data-p],[data-w],[data-c],#vbar');
+  document.addEventListener('touchstart',e=>{
+    dragging=e.touches.length===1&&!isControl(e);
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!dragging||e.touches.length!==1)return;
+    const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;
+    if(rot&&getComputedStyle(rot).position==='fixed'){rot.scrollTop+=dx;}
+    else{window.scrollBy(-dx,-dy);}
+    if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchend',()=>{dragging=false;});
+})();
+(function(){
+  const bar=document.getElementById('vbar'),th=document.getElementById('vthumb'),rot=document.getElementById('rot');
+  const isRot=()=>getComputedStyle(rot).position==='fixed';
+  const maxScroll=()=>isRot()?rot.scrollHeight-rot.clientHeight:document.documentElement.scrollHeight-innerHeight;
+  const setPos=p=>{const m=maxScroll();if(isRot())rot.scrollTop=p*m;else window.scrollTo(0,p*m);};
+  const getPos=()=>{const m=maxScroll();return m>0?(isRot()?rot.scrollTop:window.scrollY)/m:0;};
+  const paint=()=>{const room=bar.clientHeight-th.offsetHeight;th.style.top=(getPos()*room)+'px';};
+  let drag=false;
+  const fromEvent=e=>{const r=bar.getBoundingClientRect();const room=r.height-th.offsetHeight;const p=(e.clientY-r.top-th.offsetHeight/2)/room;setPos(Math.min(1,Math.max(0,p)));paint();};
+  bar.addEventListener('pointerdown',e=>{drag=true;bar.setPointerCapture(e.pointerId);fromEvent(e);});
+  bar.addEventListener('pointermove',e=>{if(drag)fromEvent(e);});
+  bar.addEventListener('pointerup',()=>{drag=false;});
+  window.addEventListener('scroll',paint,{passive:true});
+  rot.addEventListener('scroll',paint,{passive:true});
+  window.addEventListener('resize',paint);
+  setInterval(paint,300);
+  paint();
+})();
+step();render();restartClock();
+</script>
+</div></body>
+</html>
